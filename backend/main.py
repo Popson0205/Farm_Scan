@@ -859,9 +859,9 @@ def weather_forecast(boundary_id: str, days: int = 7, user=Depends(need(feature=
 
 
 @app.get("/api/suitability/crops")
-def suitability_crops(user=Depends(reader)):
-    return [{"id": cid, "label": c["label"], "cycle_days": c["cycle_days"]}
-            for cid, c in suitability_mod.load_crops().items()]
+def suitability_crops(q: str = "", user=Depends(reader)):
+    """Crop catalogue. `q` searches names and local aliases (e.g. 'gyada' -> groundnut)."""
+    return suitability_mod.find_crops(q)
 
 
 @app.post("/api/suitability/analyze")

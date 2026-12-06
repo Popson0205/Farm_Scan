@@ -332,3 +332,27 @@ def test_crop_table_is_well_formed():
             hi_d = float("inf") if d is None else d
             assert a <= b <= hi_c <= hi_d, (cid, key)
         assert set(c["drainage"]) == {str(i) for i in range(1, 8)}
+
+
+def test_every_catalogue_crop_has_full_requirements():
+    crops = suit.load_crops()
+    needed = {"tmean", "rain", "establish", "ph", "organic_carbon", "clay", "sand", "cec", "ec", "coarse"}
+    for cid, c in crops.items():
+        assert needed <= set(c["factors"]), cid
+        assert set(c["drainage"]) == {"1", "2", "3", "4", "5", "6", "7"}, cid
+        for k, (a, b, cc, d) in c["factors"].items():
+            assert a is None or b is None or a <= b, (cid, k)
+
+
+def test_all_african_crops_score_on_a_tropical_profile():
+    res = run(unit(101, 100, **LOAM, drainage=3), crops=list(suit.load_crops()))
+    assert not res["not_scored"], res["not_scored"]
+    assert len(res["ranking"]) == len(suit.load_crops())
+
+
+def test_name_search_matches_aliases_and_labels():
+    assert [c["id"] for c in suit.find_crops("gyada")] == ["groundnut"]
+    assert [c["id"] for c in suit.find_crops("Maize")][0] == "maize"
+    assert [c["id"] for c in suit.find_crops("sweet pot")][0] == "sweet_potato"
+    assert suit.find_crops("zzz-not-a-crop") == []
+    assert len(suit.find_crops("")) == len(suit.load_crops())
