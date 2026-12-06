@@ -4,6 +4,7 @@ import json
 import logging
 import tempfile
 import uuid
+from collections import Counter
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 import threading
@@ -29,6 +30,7 @@ import identity
 import storage
 import zones as zones_mod
 import exports as exports_mod
+import analysis as analysis_mod
 import annotations as annotations_mod
 import monitoring as monitoring_mod
 import season as season_mod
@@ -474,7 +476,7 @@ def _finish_processing(index: str, band_arrays: dict, out_meta: dict,
             "png_bytes": png_bytes, "overlay_bounds": overlay_bounds,
             "stats": stats,
             "label": spec["label"],
-            "obs_date": obs_date, "source": source, "index": index,
+            "obs_date": obs_date, "source": source, "index": index, "scene_id": scene_id,
         }
 
     # persist the observation so the field builds a season timeline
@@ -574,34 +576,137 @@ def monitoring_history(boundary_id: str, index: str = "ndvi", drop_threshold: fl
             **monitoring_mod.analyze_trend(obs, drop_threshold=drop_threshold)}
 
 
-@app.post("/api/monitoring/problem-areas")
+ANALYSIS_INDICES = [k for k in INDEX_REGISTRY if k in monitoring_mod.LOW_IS_BAD]
+
+
+def _analysis_inputs(farm_id: str, preferred: str | None = None, require: bool = False):
+    """The processed indices to screen together: all from the same image (scene), so they share one grid.
+    `preferred` decides which image wins when the processed indices come from different scenes."""
+    entries = {}
+    for k in ANALYSIS_INDICES:
+        c = _RESULT_CACHE.get(f"{farm_id}:{k}")
+        if c and c.get("array") is not None:
+            entries[k] = c
+    if require and preferred and preferred not in entries:
+        raise HTTPException(400, f"No processed '{preferred}' result for this farm — run the index first.")
+    if not entries:
+        raise Problem(409, "Run the indices for this farm first (Run all indices), then analyze.", code="not_run")
+
+    def image_of(c):
+        return (c.get("scene_id"), c.get("obs_date"), c.get("source"))
+
+    if preferred in entries:
+        chosen = image_of(entries[preferred])
+    else:
+        chosen = Counter(image_of(c) for c in entries.values()).most_common(1)[0][0]
+    use = {k: c for k, c in entries.items() if image_of(c) == chosen}
+    base = next(iter(use.values()))
+    skipped = sorted(set(entries) - set(use))
+    return {k: c["array"] for k, c in use.items()}, base["transform"], base["crs"], base, skipped
+
+
+def _run_analysis_for(farm: dict, user: dict, index: str, sensitivity: float, min_area_m2: float,
+                      create_notes: bool, require: bool) -> dict:
+    arrays, transform, crs, base, skipped = _analysis_inputs(farm["id"], index, require=require)
+    try:
+        res = analysis_mod.run_analysis(
+            boundary_id=farm["id"], arrays=arrays, transform=transform, crs=crs,
+            obs_date=base.get("obs_date") or date_cls.today().isoformat(), source=base.get("source") or "live",
+            scene_id=base.get("scene_id"), created_by=user["name"], sensitivity=sensitivity,
+            min_area_m2=min_area_m2, create_notes=create_notes)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {**res, "farm": farm["name"], "skipped_indices": skipped,
+            "not_run": [k for k in ANALYSIS_INDICES if k not in res["indices"]]}
+
+
+@app.post("/api/analyses", summary="Analyze the farm: screen every index run on the latest image, and keep it in the history")
+def create_analysis(boundary_id: str = Form(...), index: str = Form("ndvi"), sensitivity: float = Form(1.5),
+                    min_area_m2: float = Form(400.0), create_scouting_notes: bool = Form(False),
+                    user=Depends(need("agronomist", write=True, feature="monitoring"))):
+    """Each run is a new analysis: earlier ones are kept, not overwritten. The verdict is healthy, watch or problem.
+    A patch is flagged by any index, and the response says which indices found it."""
+    farm = _farm(user, boundary_id)
+    return _run_analysis_for(farm, user, index, sensitivity, min_area_m2, create_scouting_notes, require=False)
+
+
+@app.post("/api/monitoring/problem-areas", include_in_schema=False)
 def monitoring_problem_areas(boundary_id: str = Form(...), index: str = Form("ndvi"),
                              sensitivity: float = Form(1.5), min_area_m2: float = Form(400.0),
                              create_scouting_notes: bool = Form(False), user=Depends(need(feature="monitoring"))):
-    """Finds patches clearly below the field's norm in the last processed image, ranked by
-    impact (area x shortfall). With create_scouting_notes=true, drops a note at each patch so a
-    scout knows where to walk first (replaces this farm's previous auto-generated notes;
-    human-written notes are untouched)."""
-    boundary_id = _farm(user, boundary_id)["id"]
+    """Kept for older clients. Runs the same analysis as POST /api/analyses, for one index, and returns its areas."""
     if create_scouting_notes and not (identity.RANK[user["role"]] >= 1 and user["can_write"]):
         raise Problem(403, "Only managers and agronomists can add scouting notes, while the subscription is current.",
                       code="forbidden")
-    cached = _cached(boundary_id, index)
-    try:
-        result = monitoring_mod.find_problem_areas(
-            cached["array"], cached["transform"], cached["crs"], index,
-            sensitivity=sensitivity, min_area_m2=min_area_m2)
-    except ValueError as e:
-        raise HTTPException(400, str(e))
+    farm = _farm(user, boundary_id)
+    res = _run_analysis_for(farm, user, index, sensitivity, min_area_m2, create_scouting_notes, require=True)
+    return {"summary": res["summary"], "areas": res["areas"], "obs_date": res["obs_date"], "analysis_id": res["id"],
+            "scouting_notes_created": len(res["areas"]) if create_scouting_notes else 0}
 
-    notes_created = 0
-    if create_scouting_notes:
-        obs_date = cached.get("obs_date") or ""
-        notes = [{"lat": a["centroid"]["lat"], "lng": a["centroid"]["lng"],
-                  "comment": monitoring_mod.scouting_note_text(a, index, obs_date)}
-                 for a in result["areas"]]
-        notes_created = len(annotations_mod.replace_auto_scouting_notes(boundary_id, notes))
-    return {**result, "obs_date": cached.get("obs_date"), "scouting_notes_created": notes_created}
+
+@app.get("/api/analyses", summary="The farm's analysis history, newest first")
+def list_analyses_route(boundary_id: str, user=Depends(need(feature="monitoring"))):
+    farm = _farm(user, boundary_id)
+    return {"analyses": analysis_mod.list_analyses(farm["id"])}
+
+
+@app.get("/api/analyses/{analysis_id}", summary="One analysis: its verdict, the indices used, and the areas it found")
+def get_analysis_route(analysis_id: str, boundary_id: str, user=Depends(need(feature="monitoring"))):
+    farm = _farm(user, boundary_id)
+    row = analysis_mod.get_analysis(_uuid(analysis_id, "Analysis"), farm["id"])
+    if not row:
+        raise Problem(404, "Analysis not found", code="not_found")
+    return row
+
+
+@app.get("/api/problems", summary="The farm's problem areas, each followed across analyses and visits")
+def list_problems_route(boundary_id: str, include_closed: bool = False, user=Depends(need(feature="monitoring"))):
+    farm = _farm(user, boundary_id)
+    return {"problems": analysis_mod.list_problems(farm["id"], include_closed)}
+
+
+@app.get("/api/problems/{problem_id}", summary="One problem: its readings, progress and visits")
+def get_problem_route(problem_id: str, boundary_id: str, user=Depends(need(feature="monitoring"))):
+    farm = _farm(user, boundary_id)
+    p = analysis_mod.get_problem(_uuid(problem_id, "Problem"), farm["id"])
+    if not p:
+        raise Problem(404, "Problem not found", code="not_found")
+    return p
+
+
+@app.post("/api/problems/{problem_id}/visits",
+          summary="Record a visit: what was seen, and the solution applied (a solution starts a new baseline)")
+def add_visit_route(problem_id: str, boundary_id: str = Form(...), note: str = Form(""), solution: str = Form(""),
+                    outcome: str = Form(""), visited_on: str = Form(""),
+                    user=Depends(need("agronomist", write=True, feature="monitoring"))):
+    farm = _farm(user, boundary_id)
+    pid = _uuid(problem_id, "Problem")
+    if outcome not in ("", "improved", "same", "worse", "resolved"):
+        raise HTTPException(400, "outcome must be improved, same, worse or resolved")
+    if visited_on:
+        try:
+            date_cls.fromisoformat(visited_on)
+        except ValueError:
+            raise HTTPException(400, "visited_on must be YYYY-MM-DD")
+    if not (note.strip() or solution.strip() or outcome):
+        raise HTTPException(400, "Write what you saw, the solution applied, or the outcome.")
+    try:
+        return analysis_mod.record_visit(pid, farm["id"], visited_by=user["name"], visited_on=visited_on or None,
+                                         note=note.strip(), solution=solution.strip(), outcome=outcome)
+    except KeyError:
+        raise Problem(404, "Problem not found", code="not_found")
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.post("/api/problems/{problem_id}/close", summary="Close a problem once it is resolved")
+def close_problem_route(problem_id: str, boundary_id: str = Form(...),
+                        user=Depends(need("agronomist", write=True, feature="monitoring"))):
+    farm = _farm(user, boundary_id)
+    p = analysis_mod.close_problem(_uuid(problem_id, "Problem"), farm["id"])
+    if not p:
+        raise Problem(404, "Problem not found", code="not_found")
+    return p
 
 
 # ---------------------------------------------------------------------------
@@ -1011,25 +1116,27 @@ def send_to_scouts(boundary_id: str = Form(...), index: str = Form("ndvi"), sens
     if not st or not st["f"]:
         raise Problem(409, "Choose your organization's Geohub scouting form first (a form made from the Farm scouting "
                            "template). A manager sets it once.", code="no_scouting_form")
-    cached = _cached(farm["id"], index)
+    arrays, transform, crs, base, _skipped = _analysis_inputs(farm["id"], index, require=True)
     try:
-        result = monitoring_mod.find_problem_areas(cached["array"], cached["transform"], cached["crs"], index,
-                                                   sensitivity=sensitivity, min_area_m2=min_area_m2)
+        result = analysis_mod.run_analysis(
+            boundary_id=farm["id"], arrays=arrays, transform=transform, crs=crs,
+            obs_date=base.get("obs_date") or date_cls.today().isoformat(), source=base.get("source") or "live",
+            scene_id=base.get("scene_id"), created_by=user["name"], sensitivity=sensitivity, min_area_m2=min_area_m2)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    obs_date = cached.get("obs_date") or ""
+    obs_date = base.get("obs_date") or ""
     tasks = []
     with db.tx() as conn:
         conn.execute("UPDATE scouting_tasks SET status = 'cancelled' WHERE boundary_id = %s AND status = 'open'", (farm["id"],))
         for a in result["areas"]:
             tid = uuid.uuid4()
             ref = f"FS-{tid.hex[:6].upper()}"
-            seen = monitoring_mod.scouting_note_text(a, index, obs_date)
+            seen = monitoring_mod.scouting_note_text(a, a["primary_index"], obs_date)
             lat, lng = a["centroid"]["lat"], a["centroid"]["lng"]
             link = _task_link(st["p"], st["f"], farm["name"], ref, seen, lat, lng)
             conn.execute("INSERT INTO scouting_tasks (id, boundary_id, ref, rank, lat, lng, area_m2, index_name, obs_date, seen, link, "
                          "created_by) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                         (str(tid), farm["id"], ref, a["rank"], lat, lng, a.get("area_m2"), index, obs_date, seen, link,
+                         (str(tid), farm["id"], ref, a["rank"], lat, lng, a.get("area_m2"), a["primary_index"], obs_date, seen, link,
                           user["name"]))
         tasks = conn.execute(TASK_SQL + "WHERE boundary_id = %s AND status = 'open' ORDER BY rank", (farm["id"],)).fetchall()
     return {"farm": farm["name"], "obs_date": obs_date, "tasks": tasks, "summary": result["summary"],
@@ -1427,15 +1534,12 @@ def _index_blocks(farm_id: str) -> list[dict]:
 
 
 def _problem_areas_for_report(farm_id: str) -> dict | None:
-    """The weak patches found in the last NDVI run for the farm, for the report's Problem areas section."""
-    cached = _RESULT_CACHE.get(f"{farm_id}:ndvi")
-    if not cached or cached.get("source") == "demo" or cached.get("array") is None:
+    """The problem areas of the farm's latest analysis (every index screened), for the report's Problem areas section."""
+    latest = analysis_mod.latest_analysis(farm_id)
+    if not latest or latest.get("source") == "demo":
         return None
-    try:
-        pa = monitoring_mod.find_problem_areas(cached["array"], cached["transform"], cached["crs"], "ndvi")
-    except (ValueError, KeyError):
-        return None
-    return {"summary": pa["summary"], "areas": pa["areas"][:8]}
+    return {"summary": latest["summary"], "areas": latest["areas"][:8], "obs_date": latest["obs_date"],
+            "analysis_id": latest["id"]}
 
 
 def _window_words(p: dict) -> str | None:
