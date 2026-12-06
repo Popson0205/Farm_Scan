@@ -20,7 +20,7 @@ def make_field(seed=1, size=200, base=0.72, noise=0.015):
 def test_problem_area_found_and_ranked_by_impact():
     arr = make_field()
     arr[40:70, 40:70] = 0.40      # big stressed patch  (30x30 px = 9 ha)
-    arr[150:156, 150:156] = 0.45  # small stressed patch (6x6 px  = 0.36 ha)
+    arr[150:156, 150:156] = 0.42  # small stressed patch (6x6 px  = 0.36 ha), below the NDVI watch level 0.45
     res = m.find_problem_areas(arr, TRANSFORM, CRS, "ndvi")
     areas = res["areas"]
     assert len(areas) == 2

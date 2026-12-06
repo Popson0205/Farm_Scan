@@ -192,7 +192,12 @@ images in the timeline.
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/api/monitoring/history` | GET | Season timeline for a field+index: change vs previous/baseline, drop alerts, cloudy images excluded |
-| `/api/monitoring/problem-areas` | POST | Patches clearly below the field norm, ranked by impact; `create_scouting_notes=true` drops notes on the map |
+| `/api/analyses` | POST | Analyze the farm across every processed index: verdict (healthy / watch / problem), patches and the indices that found them; saved to the history |
+| `/api/analyses` · `/api/analyses/{id}` | GET | Analysis history, and one analysis as it was |
+| `/api/problems` · `/api/problems/{id}` | GET | Problem areas followed across analyses, with progress and visits |
+| `/api/problems/{id}/visits` | POST | Record a visit: note, outcome, and optional solution (starts a new baseline) |
+| `/api/problems/{id}/close` | POST | Close a resolved problem |
+| `/api/monitoring/problem-areas` | POST | Single-index screening, kept for older clients (same analysis, one index) |
 | `/api/imagery/process-demo` | POST | Accepts optional `obs_date` (YYYY-MM-DD) to simulate a season offline |
 
 ### Exports (new)
@@ -230,13 +235,23 @@ Images with under 60% clear pixels are kept but excluded from alerts, so a cloud
 can't trigger a false alarm. Natural senescence and harvest also lower vegetation
 indices — an alert is a prompt to look, not a diagnosis.
 
-**2. Know where to walk first.** *Find problem areas* flags contiguous patches
-more than 1.5 robust standard deviations below the field median (sensitivity is
-adjustable), ranks them by area × shortfall, and tells you what to check first for
-the index you ran (e.g. NDRE → nitrogen/chlorophyll; NDMI → water stress). It is
-relative to the field's own distribution, so it needs no per-crop thresholds.
-Ticking *Drop scouting notes* places a note at each patch; re-running replaces
-earlier auto-generated notes and never touches notes written by people.
+**2. Know where to walk first.** *Analyze farm* screens every crop-vigor index you
+ran on the latest image (NDVI, SAVI, EVI, NDRE, NDMI). A pixel is a problem when it is
+below that index's stress threshold, or below its watch level and clearly lower than the
+rest of the field (sensitivity is adjustable). Each patch records which indices found it
+("found by NDVI and NDRE"), is ranked by area × shortfall, and gets a check-first note
+for its main index (e.g. NDRE → nitrogen/chlorophyll; NDMI → water stress). The verdict
+is **healthy**, **watch** or **problem areas**; a farm with nothing below threshold is
+reported as healthy, not left silent. The default thresholds are indicative for a growing
+crop and should be set per crop and stage by an agronomist.
+
+Every analysis is kept in the **history**, so a new run starts fresh and earlier results
+can be reopened. Problem areas are **followed across analyses**: a patch that reappears
+continues the same problem, and each run adds a reading. Recording a **visit** (what was
+seen, and any solution applied) starts a new baseline, and progress is then shown as
+improving, unchanged, worsening or resolved. Visits can be recorded as often as needed
+until the problem is closed. Ticking *Drop scouting notes* places a note at each patch for
+that analysis; earlier analyses keep their own notes, and people's notes are never touched.
 
 **3. Turn zones into a rate plan.** Enter your flat-rate recommendation (e.g. 90 kg
 N/ha) and choose a strategy: *more on weak zones* when the shortfall is

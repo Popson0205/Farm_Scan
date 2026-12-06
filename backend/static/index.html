@@ -397,7 +397,7 @@
     <div class="tab-pane" data-pane="act">
     <div class="section" data-feature="monitoring">
       <h2>Where to walk first</h2>
-      <div class="hint" style="margin:0 0 10px;">Patches weaker than the rest of the farm, on the map last read in Health, sent to scouts on Geohub to check on the ground.</div>
+      <div class="hint" style="margin:0 0 10px;">Screens every index you ran on the latest image. A patch is a problem when any index shows it stressed. Each analysis is kept in the history, and problem areas are followed until they are resolved.</div>
       <div>
         <label>Problem-area sensitivity</label>
         <select id="scout-sensitivity">
@@ -408,8 +408,15 @@
         <label style="display:flex; gap:8px; align-items:center; font-size:12px; margin:2px 0 10px;">
           <input type="checkbox" id="scout-notes" style="width:auto; margin:0;"> Drop scouting notes on the map
         </label>
-        <button class="btn btn-primary" id="btn-problem-areas">🔎 Find problem areas</button>
+        <button class="btn btn-primary" id="btn-problem-areas">🔎 Analyze farm (all indices)</button>
         <div id="problem-box" style="display:none; margin-top:10px;"></div>
+        <h4 style="margin:14px 0 4px;">Analysis history</h4>
+        <div id="analysis-history"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 4px;">
+          <h4 style="margin:0;">Problem areas and progress</h4>
+          <label class="hint" style="margin:0;"><input type="checkbox" id="problems-show-closed"> Show closed</label>
+        </div>
+        <div id="problem-tracker"></div>
         <div style="margin-top:12px;">
           <button class="btn btn-secondary" id="btn-send-scouts">📲 Send problem areas to scouts (Geohub)</button>
           <button class="btn btn-secondary" id="btn-scout-answers" style="margin-top:8px;">✅ Check scouts' answers</button>
@@ -685,6 +692,8 @@ async function openFarm(id) {
     renderFarmList();
     resetLayers();
     if (typeof loadAnnotations === 'function') loadAnnotations();
+    loadAnalysisHistory();
+    loadProblems();
   } catch (err) {
     showStatus('boundary-status', `Error: ${err.message}`, 'error');
   }
@@ -1067,22 +1076,41 @@ document.getElementById('btn-demo-season').onclick = async () => {
   } catch (err) { showStatus('monitor-status', `Error: ${err.message}`, 'error'); }
 };
 
+// ---- Analyze farm: every index, a verdict, the history of analyses, and problems followed across visits ----
+const VERDICT = {
+  healthy: { label: 'Healthy', color: '#2c7a45', bg: '#e8f3ec' },
+  watch:   { label: 'Watch', color: '#8a5d0e', bg: '#fbf3e2' },
+  problem: { label: 'Problem areas', color: '#b3462c', bg: '#f9e9e4' },
+};
+const PROGRESS_LABEL = {
+  improving: { label: '▲ Improving', color: '#2c7a45' },
+  unchanged: { label: '● Unchanged', color: '#7a6a14' },
+  worsening: { label: '▼ Worsening', color: '#b3462c' },
+  resolved:  { label: '✓ Resolved', color: '#2c7a45' },
+  no_data:   { label: 'No reading yet', color: '#5c6b62' },
+  closed:    { label: 'Closed', color: '#5c6b62' },
+};
+const indexNames = list => (list || []).map(k => k.toUpperCase()).join(', ');
+const isoToday = () => new Date().toISOString().slice(0, 10);
+
 document.getElementById('btn-problem-areas').onclick = async () => {
   if (!currentBoundaryId) { showStatus('monitor-status', 'Import or draw a farm boundary first.', 'error'); return; }
-  if (lastProcessedBoundaryId !== currentBoundaryId || lastProcessedIndex !== selectedIndex) {
-    showStatus('monitor-status', `Run ${selectedIndex.toUpperCase()} for this farm first (steps 1–3, then ▶ Run).`, 'error'); return;
-  }
-  showStatus('monitor-status', 'Scanning for problem areas…', 'info');
+  const ran = Object.keys(indexResults).some(k => k.startsWith(`${currentBoundaryId}:`));
+  if (!ran) { showStatus('monitor-status', 'Run the indices for this farm first (▦ Run all indices, in step 3), then analyze.', 'error'); return; }
+  showStatus('monitor-status', 'Analyzing every index run on the latest image…', 'info');
+  const notes = document.getElementById('scout-notes').checked;
   const form = new FormData();
   form.append('boundary_id', currentBoundaryId); form.append('index', selectedIndex);
   form.append('sensitivity', document.getElementById('scout-sensitivity').value);
-  form.append('create_scouting_notes', document.getElementById('scout-notes').checked ? 'true' : 'false');
+  form.append('create_scouting_notes', notes ? 'true' : 'false');
   try {
-    const res = await fetch(`${API_BASE}/monitoring/problem-areas`, { method: 'POST', body: form });
+    const res = await fetch(`${API_BASE}/analyses`, { method: 'POST', body: form });
     if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
     const data = await res.json();
     renderProblemAreas(data);
-    if (data.scouting_notes_created) await loadAnnotations();
+    if (notes) await loadAnnotations();
+    await loadAnalysisHistory();
+    await loadProblems();
     document.getElementById('monitor-status').className = 'status-msg';
   } catch (err) { showStatus('monitor-status', `Error: ${err.message}`, 'error'); }
 };
@@ -1091,9 +1119,26 @@ function renderProblemAreas(data) {
   if (problemLayer) { map.removeLayer(problemLayer); problemLayer = null; }
   const box = document.getElementById('problem-box');
   const sm = data.summary;
+  const v = VERDICT[sm.verdict] || VERDICT.healthy;
   box.style.display = 'block';
+  const verdictCard = `
+    <div style="border-radius:8px; padding:10px 12px; background:${v.bg}; border:1px solid ${v.color};">
+      <div style="font-weight:700; color:${v.color};">${v.label}</div>
+      <div style="font-size:13px; margin-top:2px;">${esc(sm.verdict_message)}</div>
+      <div class="hint" style="margin-top:4px;">Indices screened: ${esc(indexNames(sm.indices))}${data.obs_date ? ` · image ${esc(data.obs_date)}` : ''}</div>
+    </div>`;
+  const perIndex = Object.entries(sm.per_index || {}).map(([k, p]) => `
+    <tr><td>${esc(k.toUpperCase())}</td><td>${p.field_median.toFixed(2)}</td><td>${p.stress_threshold.toFixed(2)}</td>
+        <td>${p.watch_threshold.toFixed(2)}</td><td>${p.watch_pct_of_field}%</td></tr>`).join('');
+  const table = `<div class="table-wrap" style="margin-top:8px;"><table class="data-table"><thead><tr>
+      <th>Index</th><th>Field median</th><th>Stress below</th><th>Watch below</th><th>Share below watch</th>
+    </tr></thead><tbody>${perIndex}</tbody></table></div>`;
+  const skipped = (data.skipped_indices && data.skipped_indices.length)
+    ? `<div class="hint">Not in this analysis (taken from a different image): ${esc(indexNames(data.skipped_indices))}.</div>` : '';
+
   if (!data.areas.length) {
-    box.innerHTML = `<div class="status-msg show success" style="display:block;">No clear problem areas — this field is fairly uniform at this sensitivity.</div>`;
+    problemLayer = null;
+    box.innerHTML = verdictCard + table + skipped;
     return;
   }
   problemLayer = L.geoJSON(data.areas.map(a => ({ type: 'Feature', properties: a, geometry: a.geometry })), {
@@ -1102,18 +1147,25 @@ function renderProblemAreas(data) {
   problemLayer.eachLayer(l => {
     const a = l.feature.properties;
     l.bindPopup(`<b>#${a.rank} · ${esc(a.priority)}</b><br>${a.area_ha.toFixed(2)} ha (${a.pct_of_field}% of field)<br>` +
-                `${esc(sm.index.toUpperCase())} ${a.mean_value} vs field ${a.field_median}`);
+                `Found by ${esc(indexNames(a.found_by))}`);
   });
-  const rows = data.areas.map(a => `
+  const rows = data.areas.map(a => {
+    const vals = Object.entries(a.indices || {}).filter(([, x]) => x.mean !== null)
+      .map(([k, x]) => `${k.toUpperCase()} ${x.mean.toFixed(2)} vs ${x.field_median.toFixed(2)}`).join(' · ');
+    return `
     <div class="farm-item" data-i="${a.rank - 1}" style="display:block;">
       <b style="color:${PRIORITY_COLOR[a.priority]};">#${a.rank} ${esc(a.priority)}</b> — ${a.area_ha.toFixed(2)} ha (${a.pct_of_field}%)<br>
-      <span class="area">${esc(sm.index.toUpperCase())} ${a.mean_value} vs ${a.field_median} (−${a.deficit.toFixed(2)})</span>
-    </div>`).join('');
-  const notes = data.scouting_notes_created ? `<div class="hint">${data.scouting_notes_created} scouting note(s) added on the map (replacing earlier auto-generated ones).</div>` : '';
+      <span class="area"><b>Found by:</b> ${esc(indexNames(a.found_by))}</span><br>
+      <span class="area">${esc(vals)}</span>
+    </div>`;
+  }).join('');
+  const notes = data.scouting_notes_created ? `<div class="hint">${data.scouting_notes_created} scouting note(s) added on the map for this analysis.</div>` : '';
   box.innerHTML = `
-    <div style="font-size:13px;"><b>${sm.area_count}</b> area(s) · <b>${sm.flagged_area_ha} ha</b> (${sm.flagged_pct_of_field}% of ${sm.field_area_ha} ha)</div>
+    ${verdictCard}
+    <div style="font-size:13px; margin-top:8px;"><b>${sm.area_count}</b> area(s) · <b>${sm.flagged_area_ha} ha</b> (${sm.flagged_pct_of_field}% of ${sm.field_area_ha} ha)</div>
+    ${table}
     <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">${rows}</div>
-    <div class="hint"><b>Check first:</b> ${esc(sm.check_first)}</div>${notes}
+    <div class="hint"><b>Check first:</b> ${esc(sm.check_first || '')}</div>${notes}${skipped}
     <div class="hint">${esc(sm.note)}</div>`;
   box.querySelectorAll('.farm-item').forEach(el => {
     el.onclick = () => {
@@ -1123,6 +1175,117 @@ function renderProblemAreas(data) {
   });
   map.fitBounds(problemLayer.getBounds().pad(1.5));
 }
+
+async function loadAnalysisHistory() {
+  const box = document.getElementById('analysis-history');
+  if (!currentBoundaryId) { box.innerHTML = ''; return; }
+  const res = await fetch(`${API_BASE}/analyses?boundary_id=${currentBoundaryId}`);
+  if (!res.ok) { box.innerHTML = ''; return; }
+  const list = (await res.json()).analyses;
+  if (!list.length) { box.innerHTML = '<div class="hint">No analyses yet. Each analysis is kept here, so you can reopen it later.</div>'; return; }
+  box.innerHTML = `<div class="hint" style="margin-bottom:4px;">Analysis history (newest first). Open one to see the areas it found as they were.</div>` +
+    list.map(a => {
+      const v = VERDICT[a.verdict] || VERDICT.healthy;
+      return `<div class="farm-item" data-analysis="${esc(a.id)}" style="display:block; cursor:pointer;">
+        <b style="color:${v.color};">${v.label}</b> · image ${esc(a.obs_date)} · ${a.area_count} area(s)<br>
+        <span class="area">${esc(indexNames(a.indices))} · run ${esc(String(a.created_at).slice(0, 16).replace('T', ' '))}${a.created_by ? ' by ' + esc(a.created_by) : ''}</span>
+      </div>`;
+    }).join('');
+  box.querySelectorAll('[data-analysis]').forEach(el => {
+    el.onclick = async () => {
+      const r = await fetch(`${API_BASE}/analyses/${el.dataset.analysis}?boundary_id=${currentBoundaryId}`);
+      if (!r.ok) { showStatus('monitor-status', 'Could not open that analysis.', 'error'); return; }
+      const d = await r.json();
+      renderProblemAreas({ summary: d.summary, areas: d.areas, obs_date: d.obs_date, skipped_indices: [] });
+      document.getElementById('problem-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  });
+}
+
+function problemCard(p, n) {
+  const pr = p.progress || {};
+  const st = PROGRESS_LABEL[pr.progress] || PROGRESS_LABEL.no_data;
+  const series = (pr.series || []).map(s => `${esc(String(s.date).slice(5))} ${s.value.toFixed(2)}`).join(' → ');
+  const solution = p.solution
+    ? `<div class="hint" style="margin-top:6px;"><b>Solution</b> (${esc(p.solution_by || '')}, ${esc(String(p.solution_at || '').slice(0, 10))}): ${esc(p.solution)}` +
+      `${p.solution_baseline != null ? ` · baseline ${p.solution_baseline.toFixed(2)}` : ''}</div>` : '';
+  const visits = (p.visits || []).map(v => `<div style="font-size:12px; margin-top:4px;">
+      <b>${esc(v.visited_on)}</b>${v.visited_by ? ' · ' + esc(v.visited_by) : ''}${v.outcome ? ` · <i>${esc(v.outcome)}</i>` : ''}` +
+      `${v.solution ? `<br>Applied: ${esc(v.solution)}` : ''}${v.note ? `<br>${esc(v.note)}` : ''}</div>`).join('');
+  const action = p.state === 'closed'
+    ? '<div class="hint">Closed.</div>'
+    : `<details data-problem="${esc(p.id)}" style="margin-top:8px;">
+         <summary style="cursor:pointer; color:var(--green-700, #2c7a45);">Record a visit</summary>
+         <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+           <textarea rows="2" placeholder="What you saw on the ground" data-note style="width:100%;"></textarea>
+           <input type="text" placeholder="Solution applied (optional), e.g. top-dress 40 kg N/ha" data-solution>
+           <div style="display:flex; gap:6px;">
+             <input type="date" value="${isoToday()}" data-date style="flex:1;">
+             <select data-outcome style="flex:1;">
+               <option value="">Outcome: not judged</option>
+               <option value="improved">Improved</option><option value="same">Same</option>
+               <option value="worse">Worse</option><option value="resolved">Resolved</option>
+             </select>
+           </div>
+           <div style="display:flex; gap:6px;">
+             <button class="btn btn-primary" data-save style="flex:1;">Save visit</button>
+             <button class="btn btn-secondary" data-close style="flex:1;">Close problem</button>
+           </div>
+         </div>
+       </details>`;
+  return `<div class="farm-item" style="display:block; border-left:4px solid ${PRIORITY_COLOR[p.priority] || '#5c6b62'};">
+      <div><b>Problem #${n + 1}</b> · ${esc(p.priority)} · ${p.area_ha.toFixed(2)} ha · found by ${esc(indexNames(p.found_by))}</div>
+      <div style="margin-top:4px;"><span style="color:${st.color}; font-weight:600;">${st.label}</span>
+        <span class="area"> ${esc(pr.message || '')}</span></div>
+      ${series ? `<div class="area" style="font-size:12px; margin-top:2px;">${esc(p.primary_index.toUpperCase())}: ${series}</div>` : ''}
+      ${solution}${visits ? `<div style="margin-top:6px;">${visits}</div>` : ''}
+      ${action}
+      <div class="hint">Since ${esc(String(p.created_at || '').slice(0, 10))} · ${(p.readings || []).length} reading(s) from analyses</div>
+    </div>`;
+}
+
+async function loadProblems() {
+  const box = document.getElementById('problem-tracker');
+  if (!currentBoundaryId) { box.innerHTML = ''; return; }
+  const closed = document.getElementById('problems-show-closed').checked;
+  const res = await fetch(`${API_BASE}/problems?boundary_id=${currentBoundaryId}&include_closed=${closed}`);
+  if (!res.ok) { box.innerHTML = ''; return; }
+  const list = (await res.json()).problems;
+  if (!list.length) {
+    box.innerHTML = '<div class="hint">No problem areas are being followed. Analyze the farm to find some. Each one is then followed across analyses and your visits.</div>';
+    return;
+  }
+  box.innerHTML = list.map((p, n) => problemCard(p, n)).join('');
+  box.querySelectorAll('details[data-problem]').forEach(d => {
+    const id = d.dataset.problem;
+    const post = async (url, form) => {
+      form.append('boundary_id', currentBoundaryId);
+      const r = await fetch(url, { method: 'POST', body: form });
+      if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+      return r.json();
+    };
+    d.querySelector('[data-save]').onclick = async () => {
+      const note = d.querySelector('[data-note]').value.trim();
+      const solution = d.querySelector('[data-solution]').value.trim();
+      const outcome = d.querySelector('[data-outcome]').value;
+      if (!note && !solution && !outcome) { showStatus('monitor-status', 'Write what you saw, the solution applied, or the outcome.', 'error'); return; }
+      const form = new FormData();
+      form.append('note', note); form.append('solution', solution); form.append('outcome', outcome);
+      form.append('visited_on', d.querySelector('[data-date]').value);
+      try {
+        await post(`${API_BASE}/problems/${id}/visits`, form);
+        showStatus('monitor-status', solution ? 'Visit saved. Solution recorded: progress is now measured from here.' : 'Visit saved.', 'success');
+        await loadProblems();
+      } catch (err) { showStatus('monitor-status', `Error: ${err.message}`, 'error'); }
+    };
+    d.querySelector('[data-close]').onclick = async () => {
+      if (!confirm('Close this problem? It will leave the open list (you can still see it with "Show closed").')) return;
+      try { await post(`${API_BASE}/problems/${id}/close`, new FormData()); await loadProblems(); }
+      catch (err) { showStatus('monitor-status', `Error: ${err.message}`, 'error'); }
+    };
+  });
+}
+document.getElementById('problems-show-closed').onchange = () => loadProblems();
 
 function renderRatePlan(plan, zones) {
   const box = document.getElementById('zone-plan-box');
