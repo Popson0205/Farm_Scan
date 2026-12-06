@@ -1,5 +1,5 @@
 {
- "_about": "Starter crop requirements for FAO-style land suitability scoring. Each factor is a trapezoid [abs_min, opt_min, opt_max, abs_max]: score 0 outside [abs_min, abs_max], 1 inside [opt_min, opt_max], linear in between. null = open-ended. Values are approximate, drawn from the general FAO / EcoCrop literature for rainfed production in the tropics; CALIBRATE THEM with a local agronomist or your national extension service before relying on them. Rain is the total over the crop cycle (cycle_days); 'establish' is rain in the first 30 days after planting (germination/establishment), which is what makes planting before the rains onset fail. Soil factors use the 0-30 cm topsoil. Drainage maps HWSD drainage class 1 (excessive) .. 7 (very poorly drained) to a 0-1 score. Crops added for Nigeria and West/East Africa are starting approximations for rainfed production and need calibration against local trial data before relying on them. 'aliases' are searchable common and local names; they affect search only, never scoring.",
+ "_about": "Starter crop requirements for FAO-style land suitability scoring. Each factor is a trapezoid [abs_min, opt_min, opt_max, abs_max]: score 0 outside [abs_min, abs_max], 1 inside [opt_min, opt_max], linear in between. null = open-ended. Values are approximate, drawn from the general FAO / EcoCrop literature for rainfed production in the tropics; CALIBRATE THEM with a local agronomist or your national extension service before relying on them. Rain is the total over the crop cycle (cycle_days); 'establish' is rain in the first 30 days after planting (germination/establishment), which is what makes planting before the rains onset fail. Soil factors use the 0-30 cm topsoil. Drainage maps HWSD drainage class 1 (excessive) .. 7 (very poorly drained) to a 0-1 score. Crops added for Nigeria and West/East Africa are starting approximations for rainfed production and need calibration against local trial data before relying on them. 'aliases' are searchable common and local names; they affect search only, never scoring. Each crop has a 'source' field. Where FAO ECOCROP disagrees with these values, the stricter value is kept for conservative advice and the FAO values are recorded in fao_ecocrop_crosscheck.json.",
  "crops": {
   "maize": {
    "label": "Maize",
@@ -80,7 +80,8 @@
     "agbado",
     "masara",
     "mahindi"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "rice": {
    "label": "Rice (rainfed lowland)",
@@ -160,7 +161,8 @@
     "paddy",
     "shinkafa",
     "iresi"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "cassava": {
    "label": "Cassava",
@@ -240,7 +242,8 @@
     "manioc",
     "rogo",
     "yuca"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "sorghum": {
    "label": "Sorghum",
@@ -320,7 +323,8 @@
     "guinea corn",
     "dawa",
     "jowar"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "soybean": {
    "label": "Soybean",
@@ -400,7 +404,8 @@
     "soya",
     "soya bean",
     "soy"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "yam": {
    "label": "Yam",
@@ -480,7 +485,8 @@
     "isu",
     "doya",
     "white yam"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "groundnut": {
    "label": "Groundnut (peanut)",
@@ -561,7 +567,8 @@
     "gyada",
     "epa",
     "monkey nut"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "cowpea": {
    "label": "Cowpea",
@@ -643,7 +650,8 @@
     "wake",
     "ewa",
     "southern pea"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "millet": {
    "label": "Pearl millet",
@@ -724,7 +732,8 @@
     "gero",
     "maiwa",
     "bulrush millet"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "finger_millet": {
    "label": "Finger millet",
@@ -804,7 +813,8 @@
     "finger millet",
     "tamba",
     "koda"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "sesame": {
    "label": "Sesame",
@@ -884,7 +894,8 @@
     "benniseed",
     "ridi",
     "yanwa"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "sweet_potato": {
    "label": "Sweet potato",
@@ -964,7 +975,8 @@
     "sweet potatoes",
     "dankali mai zaki",
     "ankara"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "plantain": {
    "label": "Plantain",
@@ -1044,7 +1056,8 @@
     "plantain banana",
     "ogede",
     "ogogoro"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "banana": {
    "label": "Banana",
@@ -1123,7 +1136,8 @@
    "aliases": [
     "banana",
     "dessert banana"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "cocoyam": {
    "label": "Cocoyam",
@@ -1203,7 +1217,8 @@
     "taro",
     "ede",
     "magogoro"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "okra": {
    "label": "Okra",
@@ -1284,7 +1299,8 @@
     "lady finger",
     "kubewa",
     "ila"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "tomato": {
    "label": "Tomato",
@@ -1363,7 +1379,8 @@
    "aliases": [
     "tomatoes",
     "tumatir"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "pepper": {
    "label": "Pepper (chilli)",
@@ -1445,7 +1462,8 @@
     "pepper",
     "tatashe",
     "rodo"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "onion": {
    "label": "Onion",
@@ -1524,7 +1542,8 @@
    "aliases": [
     "onions",
     "albasa"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "cabbage": {
    "label": "Cabbage",
@@ -1602,7 +1621,8 @@
    },
    "aliases": [
     "cabbages"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "irish_potato": {
    "label": "Irish potato",
@@ -1682,7 +1702,8 @@
     "irish potato",
     "potato",
     "dankali"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "cotton": {
    "label": "Cotton",
@@ -1761,7 +1782,8 @@
    "aliases": [
     "cotton",
     "auduga"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "bambara_groundnut": {
    "label": "Bambara groundnut",
@@ -1841,7 +1863,8 @@
     "bambara",
     "bambara nut",
     "okpa"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "pigeonpea": {
    "label": "Pigeonpea",
@@ -1920,7 +1943,8 @@
    "aliases": [
     "pigeon pea",
     "ture"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "watermelon": {
    "label": "Watermelon",
@@ -1999,7 +2023,8 @@
    "aliases": [
     "water melon",
     "kankana"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "egusi_melon": {
    "label": "Egusi melon",
@@ -2079,7 +2104,8 @@
     "egusi",
     "melon",
     "agushi"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "ginger": {
    "label": "Ginger",
@@ -2158,7 +2184,8 @@
    "aliases": [
     "ginger",
     "atale"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "sugarcane": {
    "label": "Sugarcane",
@@ -2237,7 +2264,8 @@
    "aliases": [
     "sugar cane",
     "rake"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "cocoa": {
    "label": "Cocoa",
@@ -2316,7 +2344,8 @@
    "aliases": [
     "cacao",
     "koko"
-   ]
+   ],
+   "source": "Literature only; not found in FAO ECOCROP"
   },
   "oil_palm": {
    "label": "Oil palm",
@@ -2396,11 +2425,12 @@
     "oil palm",
     "palm",
     "ope"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "cashew": {
    "label": "Cashew",
-   "cycle_days": 365,
+   "cycle_days": 225,
    "factors": {
     "tmean": [
      18,
@@ -2475,7 +2505,9 @@
    "aliases": [
     "cashew nut",
     "kaju"
-   ]
+   ],
+   "cycle_note": "FAO ECOCROP cycle 190-260 days; catalogue previously 365 (perennial year, not a crop cycle). Midpoint used.",
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "coffee_robusta": {
    "label": "Robusta coffee",
@@ -2555,7 +2587,8 @@
     "coffee",
     "robusta",
     "coffee robusta"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   },
   "wheat": {
    "label": "Wheat (highland)",
@@ -2634,7 +2667,8 @@
    "aliases": [
     "wheat",
     "alkama"
-   ]
+   ],
+   "source": "FAO ECOCROP (temperature, pH; see fao_ecocrop_crosscheck.json) + literature (rainfall, soil)"
   }
  }
 }
