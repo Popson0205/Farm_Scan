@@ -971,7 +971,11 @@ function drawZonesOnMap(zoneList, nZones) {
 // =====================================================================
 // 5. Exports
 // =====================================================================
-function downloadFrom(url) { window.open(url, '_blank'); }
+function downloadFrom(url) {
+  const a = document.createElement('a');
+  a.href = url; a.download = ''; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
 
 document.getElementById('exp-geotiff').onclick = () => {
   if (!currentBoundaryId) { showStatus('export-status', 'Load a farm first.', 'error'); return; }
@@ -1886,7 +1890,7 @@ document.getElementById('btn-verify-report').onclick = async () => {
   const r = await res.json();
   if (!res.ok) { showStatus('report-status', r.detail || 'Could not issue it.', 'error'); return; }
   showStatus('report-status', `Report ${r.code} issued.${r.warnings.length ? ' Missing: ' + r.warnings.join(' ') : ''}`, r.warnings.length ? 'info' : 'success');
-  window.open(r.pdf, '_blank');
+  downloadFrom(r.pdf);
   loadReports();
 };
 
