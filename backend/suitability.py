@@ -87,6 +87,38 @@ def load_crops() -> dict:
         return json.load(f)["crops"]
 
 
+def _norm(text: str) -> str:
+    return " ".join(str(text).lower().replace("-", " ").replace("_", " ").split())
+
+
+def find_crops(query: str = "", limit: int = 20) -> list[dict]:
+    """Crops whose label, id or alias matches the query (case/accent/hyphen-insensitive).
+    Exact and prefix matches rank first. Blank query returns the whole catalogue."""
+    crops = load_crops()
+    q = _norm(query)
+    if not q:
+        return [_crop_entry(cid, c) for cid, c in crops.items()]
+    scored = []
+    for cid, c in crops.items():
+        names = [_norm(c["label"]), _norm(cid)] + [_norm(a) for a in c.get("aliases", [])]
+        best = None
+        for n in names:
+            if n == q:
+                best = 0
+            elif n.startswith(q):
+                best = 1 if best is None else min(best, 1)
+            elif q in n:
+                best = 2 if best is None else min(best, 2)
+        if best is not None:
+            scored.append((best, c["label"], cid))
+    scored.sort()
+    return [_crop_entry(cid, crops[cid]) for _, _, cid in scored[:limit]]
+
+
+def _crop_entry(cid: str, c: dict) -> dict:
+    return {"id": cid, "label": c["label"], "cycle_days": c["cycle_days"], "aliases": c.get("aliases", [])}
+
+
 def trap(x, a, b, c, d):
     """Trapezoid membership. None for c/d means open-ended (no upper optimum / limit)."""
     if x is None or (isinstance(x, float) and np.isnan(x)):
@@ -175,7 +207,9 @@ def season_stats(idx: WeatherIndex, crop: dict, month: int, day: int, extras: bo
 
 
 def _label_date(month: int, day: int) -> str:
-    d = date(2023, month, day)          # not strftime("%-d"): that fails on Windows
+    # 2024 is a leap year, so every month/day (incl. 29 Feb harvest dates) is valid.
+    # Not strftime("%-d"): that fails on Windows.
+    d = date(2024, month, day)
     return f"{d.day} {d:%b}"
 
 

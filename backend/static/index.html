@@ -464,9 +464,13 @@
     <div class="section" data-feature="suitability">
       <h2>Crops that suit this farm</h2>
       <div class="hint" style="margin:0 0 10px;">Soil (FAO HWSD, or ISRIC SoilGrids) + weather history (Open-Meteo) &rarr; which crops fit this farm, when to plant, and what limits them. Screening-grade: confirm with a soil test.<br><b>Not real-time:</b> it reads 10 years of weather and the soil maps, so it changes little from week to week; the 7-day forecast is the live part.</div>
-      <label>Planting date <span style="font-weight:400; color:#5c6b62;">(optional &mdash; blank = find the best window)</span></label>
+      <label>Check a crop <span style="font-weight:400; color:#5c6b62;">(type its name, English or local &mdash; e.g. cocoa, gyada, tatashe)</span></label>
+      <input type="text" id="suit-crop" list="suit-crop-list" placeholder="e.g. tomato">
+      <datalist id="suit-crop-list"></datalist>
+      <label style="margin-top:8px;">Planting date <span style="font-weight:400; color:#5c6b62;">(optional &mdash; blank = find the best window)</span></label>
       <input type="text" id="suit-planting" placeholder="e.g. 05-20 or 2027-05-20">
-      <button class="btn btn-primary" id="btn-suitability" style="margin-top:8px;">🌱 Analyze crop suitability</button>
+      <button class="btn btn-primary" id="btn-suit-crop" style="margin-top:8px;">🔎 Check this crop</button>
+      <button class="btn btn-secondary" id="btn-suitability" style="margin-top:8px;">🌱 Rank all crops</button>
       <button class="btn btn-secondary" id="btn-forecast" style="margin-top:8px;">🌦 7-day forecast &amp; advisories</button>
       <div id="suit-box" style="display:none; margin-top:10px;"></div>
       <div class="status-msg" id="suit-status"></div>
@@ -1396,6 +1400,48 @@ function renderSuitability(data) {
     ${crops}
     <div class="hint" style="margin-top:8px;">${data.caveats.map(esc).join(' ')}</div>`;
 }
+
+// Crop-by-name: the catalogue feeds the datalist; a typed name (or local alias) is resolved server-side.
+async function loadCropList() {
+  try {
+    const res = await fetch(`${API_BASE}/suitability/crops`);
+    if (!res.ok) return;
+    const crops = await res.json();
+    document.getElementById('suit-crop-list').innerHTML =
+      crops.map(c => `<option value="${esc(c.label)}">${esc(c.aliases.slice(0, 3).join(', '))}</option>`).join('');
+  } catch (_) { /* suggestions are optional */ }
+}
+loadCropList();
+
+async function checkCropByName(name) {
+  const res = await fetch(`${API_BASE}/suitability/crops?q=${encodeURIComponent(name)}`);
+  if (!res.ok) throw new Error(res.statusText);
+  const matches = await res.json();
+  if (!matches.length) throw new Error(`No crop called "${name}" in the catalogue. Try a common or local name, or rank all crops.`);
+  return matches;
+}
+
+document.getElementById('btn-suit-crop').onclick = async () => {
+  if (!currentBoundaryId) { showStatus('suit-status', 'Import or draw a farm boundary first.', 'error'); return; }
+  const name = document.getElementById('suit-crop').value.trim();
+  if (!name) { showStatus('suit-status', 'Type a crop name first.', 'error'); return; }
+  showStatus('suit-status', 'Checking the crop against this farm…', 'info');
+  try {
+    const matches = await checkCropByName(name);
+    const pick = matches[0];
+    const form = new FormData();
+    form.append('boundary_id', currentBoundaryId);
+    form.append('crops', pick.id);
+    form.append('planting_date', document.getElementById('suit-planting').value.trim());
+    const res = await fetch(`${API_BASE}/suitability/analyze`, { method: 'POST', body: form });
+    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+    const data = await res.json();
+    renderSuitability(data);
+    const others = matches.slice(1, 4).map(m => m.label);
+    if (others.length) showStatus('suit-status', `Showing ${pick.label}. Other matches: ${others.join(', ')}. Type the full name to pick one of them.`, 'info');
+    else document.getElementById('suit-status').className = 'status-msg';
+  } catch (err) { showStatus('suit-status', `Error: ${err.message}`, 'error'); }
+};
 
 document.getElementById('btn-suitability').onclick = async () => {
   if (!currentBoundaryId) { showStatus('suit-status', 'Import or draw a farm boundary first.', 'error'); return; }

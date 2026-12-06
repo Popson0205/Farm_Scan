@@ -1,85 +1,2640 @@
 {
-  "_about": "Starter crop requirements for FAO-style land suitability scoring. Each factor is a trapezoid [abs_min, opt_min, opt_max, abs_max]: score 0 outside [abs_min, abs_max], 1 inside [opt_min, opt_max], linear in between. null = open-ended. Values are approximate, drawn from the general FAO / EcoCrop literature for rainfed production in the tropics; CALIBRATE THEM with a local agronomist or your national extension service before relying on them. Rain is the total over the crop cycle (cycle_days); 'establish' is rain in the first 30 days after planting (germination/establishment), which is what makes planting before the rains onset fail. Soil factors use the 0-30 cm topsoil. Drainage maps HWSD drainage class 1 (excessive) .. 7 (very poorly drained) to a 0-1 score.",
-  "crops": {
-    "maize": {
-      "label": "Maize", "cycle_days": 120,
-      "factors": {
-        "tmean": [14, 20, 30, 36], "rain": [350, 500, 900, 1500], "establish": [15, 50, null, null],
-        "ph": [4.5, 5.5, 7.5, 8.5], "organic_carbon": [0.2, 1.0, null, null],
-        "clay": [5, 12, 40, 60], "sand": [0, 0, 65, 85],
-        "cec": [3, 8, null, null], "ec": [0, 0, 2, 8], "coarse": [0, 0, 15, 60]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 0.9, "5": 0.55, "6": 0.25, "7": 0.1}
-    },
-    "rice": {
-      "label": "Rice (rainfed lowland)", "cycle_days": 130,
-      "factors": {
-        "tmean": [18, 22, 32, 38], "rain": [700, 1000, 1800, 3000], "establish": [30, 80, null, null],
-        "ph": [4.0, 5.0, 7.5, 8.5], "organic_carbon": [0.3, 1.0, null, null],
-        "clay": [10, 25, 60, 80], "sand": [0, 0, 50, 75],
-        "cec": [3, 8, null, null], "ec": [0, 0, 3, 10], "coarse": [0, 0, 10, 40]
-      },
-      "drainage": {"1": 0.2, "2": 0.35, "3": 0.6, "4": 0.8, "5": 0.95, "6": 1.0, "7": 1.0}
-    },
-    "cassava": {
-      "label": "Cassava", "cycle_days": 300,
-      "factors": {
-        "tmean": [16, 22, 30, 38], "rain": [600, 1000, 1800, 3000], "establish": [10, 30, null, null],
-        "ph": [4.0, 5.0, 7.0, 8.0], "organic_carbon": [0.1, 0.6, null, null],
-        "clay": [5, 10, 35, 55], "sand": [0, 0, 75, 90],
-        "cec": [2, 5, null, null], "ec": [0, 0, 1.5, 6], "coarse": [0, 0, 20, 60]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 0.8, "5": 0.4, "6": 0.15, "7": 0.05}
-    },
-    "sorghum": {
-      "label": "Sorghum", "cycle_days": 110,
-      "factors": {
-        "tmean": [16, 22, 32, 38], "rain": [250, 400, 800, 1400], "establish": [15, 45, null, null],
-        "ph": [4.5, 5.5, 8.0, 9.0], "organic_carbon": [0.2, 0.8, null, null],
-        "clay": [5, 15, 50, 70], "sand": [0, 0, 70, 88],
-        "cec": [3, 6, null, null], "ec": [0, 0, 4, 12], "coarse": [0, 0, 20, 60]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 1.0, "5": 0.8, "6": 0.5, "7": 0.25}
-    },
-    "soybean": {
-      "label": "Soybean", "cycle_days": 110,
-      "factors": {
-        "tmean": [15, 20, 30, 36], "rain": [350, 450, 800, 1300], "establish": [15, 50, null, null],
-        "ph": [4.5, 5.8, 7.0, 8.0], "organic_carbon": [0.2, 1.0, null, null],
-        "clay": [5, 15, 45, 60], "sand": [0, 0, 65, 85],
-        "cec": [3, 8, null, null], "ec": [0, 0, 2, 6], "coarse": [0, 0, 15, 50]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 0.9, "5": 0.55, "6": 0.25, "7": 0.1}
-    },
-    "yam": {
-      "label": "Yam", "cycle_days": 240,
-      "factors": {
-        "tmean": [20, 24, 30, 36], "rain": [700, 1000, 1500, 2500], "establish": [10, 30, null, null],
-        "ph": [4.5, 5.5, 7.0, 8.0], "organic_carbon": [0.3, 1.2, null, null],
-        "clay": [3, 8, 30, 45], "sand": [0, 0, 70, 85],
-        "cec": [3, 8, null, null], "ec": [0, 0, 1.5, 5], "coarse": [0, 0, 10, 40]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 0.8, "5": 0.4, "6": 0.15, "7": 0.05}
-    },
-    "groundnut": {
-      "label": "Groundnut (peanut)", "cycle_days": 110,
-      "factors": {
-        "tmean": [18, 22, 30, 36], "rain": [300, 450, 800, 1200], "establish": [15, 50, null, null],
-        "ph": [4.5, 5.5, 7.0, 8.0], "organic_carbon": [0.1, 0.6, null, null],
-        "clay": [2, 5, 25, 40], "sand": [0, 0, 85, 95],
-        "cec": [2, 5, null, null], "ec": [0, 0, 2, 6], "coarse": [0, 0, 10, 40]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 0.8, "5": 0.4, "6": 0.15, "7": 0.05}
-    },
-    "cowpea": {
-      "label": "Cowpea", "cycle_days": 80,
-      "factors": {
-        "tmean": [18, 22, 32, 38], "rain": [200, 300, 600, 1000], "establish": [15, 40, null, null],
-        "ph": [4.5, 5.5, 7.5, 8.5], "organic_carbon": [0.1, 0.6, null, null],
-        "clay": [2, 8, 35, 55], "sand": [0, 0, 80, 92],
-        "cec": [2, 5, null, null], "ec": [0, 0, 2.5, 8], "coarse": [0, 0, 20, 60]
-      },
-      "drainage": {"1": 0.5, "2": 0.8, "3": 1.0, "4": 0.8, "5": 0.45, "6": 0.2, "7": 0.05}
-    }
+ "_about": "Starter crop requirements for FAO-style land suitability scoring. Each factor is a trapezoid [abs_min, opt_min, opt_max, abs_max]: score 0 outside [abs_min, abs_max], 1 inside [opt_min, opt_max], linear in between. null = open-ended. Values are approximate, drawn from the general FAO / EcoCrop literature for rainfed production in the tropics; CALIBRATE THEM with a local agronomist or your national extension service before relying on them. Rain is the total over the crop cycle (cycle_days); 'establish' is rain in the first 30 days after planting (germination/establishment), which is what makes planting before the rains onset fail. Soil factors use the 0-30 cm topsoil. Drainage maps HWSD drainage class 1 (excessive) .. 7 (very poorly drained) to a 0-1 score. Crops added for Nigeria and West/East Africa are starting approximations for rainfed production and need calibration against local trial data before relying on them. 'aliases' are searchable common and local names; they affect search only, never scoring.",
+ "crops": {
+  "maize": {
+   "label": "Maize",
+   "cycle_days": 120,
+   "factors": {
+    "tmean": [
+     14,
+     20,
+     30,
+     36
+    ],
+    "rain": [
+     350,
+     500,
+     900,
+     1500
+    ],
+    "establish": [
+     15,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.2,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "corn",
+    "agbado",
+    "masara",
+    "mahindi"
+   ]
+  },
+  "rice": {
+   "label": "Rice (rainfed lowland)",
+   "cycle_days": 130,
+   "factors": {
+    "tmean": [
+     18,
+     22,
+     32,
+     38
+    ],
+    "rain": [
+     700,
+     1000,
+     1800,
+     3000
+    ],
+    "establish": [
+     30,
+     80,
+     null,
+     null
+    ],
+    "ph": [
+     4.0,
+     5.0,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.3,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     10,
+     25,
+     60,
+     80
+    ],
+    "sand": [
+     0,
+     0,
+     50,
+     75
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     3,
+     10
+    ],
+    "coarse": [
+     0,
+     0,
+     10,
+     40
+    ]
+   },
+   "drainage": {
+    "1": 0.2,
+    "2": 0.35,
+    "3": 0.6,
+    "4": 0.8,
+    "5": 0.95,
+    "6": 1.0,
+    "7": 1.0
+   },
+   "aliases": [
+    "paddy",
+    "shinkafa",
+    "iresi"
+   ]
+  },
+  "cassava": {
+   "label": "Cassava",
+   "cycle_days": 300,
+   "factors": {
+    "tmean": [
+     16,
+     22,
+     30,
+     38
+    ],
+    "rain": [
+     600,
+     1000,
+     1800,
+     3000
+    ],
+    "establish": [
+     10,
+     30,
+     null,
+     null
+    ],
+    "ph": [
+     4.0,
+     5.0,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.1,
+     0.6,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     10,
+     35,
+     55
+    ],
+    "sand": [
+     0,
+     0,
+     75,
+     90
+    ],
+    "cec": [
+     2,
+     5,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     1.5,
+     6
+    ],
+    "coarse": [
+     0,
+     0,
+     20,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.8,
+    "5": 0.4,
+    "6": 0.15,
+    "7": 0.05
+   },
+   "aliases": [
+    "manioc",
+    "rogo",
+    "yuca"
+   ]
+  },
+  "sorghum": {
+   "label": "Sorghum",
+   "cycle_days": 110,
+   "factors": {
+    "tmean": [
+     16,
+     22,
+     32,
+     38
+    ],
+    "rain": [
+     250,
+     400,
+     800,
+     1400
+    ],
+    "establish": [
+     15,
+     45,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     8.0,
+     9.0
+    ],
+    "organic_carbon": [
+     0.2,
+     0.8,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     50,
+     70
+    ],
+    "sand": [
+     0,
+     0,
+     70,
+     88
+    ],
+    "cec": [
+     3,
+     6,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     4,
+     12
+    ],
+    "coarse": [
+     0,
+     0,
+     20,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 0.8,
+    "6": 0.5,
+    "7": 0.25
+   },
+   "aliases": [
+    "guinea corn",
+    "dawa",
+    "jowar"
+   ]
+  },
+  "soybean": {
+   "label": "Soybean",
+   "cycle_days": 110,
+   "factors": {
+    "tmean": [
+     15,
+     20,
+     30,
+     36
+    ],
+    "rain": [
+     350,
+     450,
+     800,
+     1300
+    ],
+    "establish": [
+     15,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.8,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.2,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     45,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     6
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     50
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "soya",
+    "soya bean",
+    "soy"
+   ]
+  },
+  "yam": {
+   "label": "Yam",
+   "cycle_days": 240,
+   "factors": {
+    "tmean": [
+     20,
+     24,
+     30,
+     36
+    ],
+    "rain": [
+     700,
+     1000,
+     1500,
+     2500
+    ],
+    "establish": [
+     10,
+     30,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.3,
+     1.2,
+     null,
+     null
+    ],
+    "clay": [
+     3,
+     8,
+     30,
+     45
+    ],
+    "sand": [
+     0,
+     0,
+     70,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     1.5,
+     5
+    ],
+    "coarse": [
+     0,
+     0,
+     10,
+     40
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.8,
+    "5": 0.4,
+    "6": 0.15,
+    "7": 0.05
+   },
+   "aliases": [
+    "isu",
+    "doya",
+    "white yam"
+   ]
+  },
+  "groundnut": {
+   "label": "Groundnut (peanut)",
+   "cycle_days": 110,
+   "factors": {
+    "tmean": [
+     18,
+     22,
+     30,
+     36
+    ],
+    "rain": [
+     300,
+     450,
+     800,
+     1200
+    ],
+    "establish": [
+     15,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.1,
+     0.6,
+     null,
+     null
+    ],
+    "clay": [
+     2,
+     5,
+     25,
+     40
+    ],
+    "sand": [
+     0,
+     0,
+     85,
+     95
+    ],
+    "cec": [
+     2,
+     5,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     6
+    ],
+    "coarse": [
+     0,
+     0,
+     10,
+     40
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.8,
+    "5": 0.4,
+    "6": 0.15,
+    "7": 0.05
+   },
+   "aliases": [
+    "peanut",
+    "gyada",
+    "epa",
+    "monkey nut"
+   ]
+  },
+  "cowpea": {
+   "label": "Cowpea",
+   "cycle_days": 80,
+   "factors": {
+    "tmean": [
+     18,
+     22,
+     32,
+     38
+    ],
+    "rain": [
+     200,
+     300,
+     600,
+     1000
+    ],
+    "establish": [
+     15,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.1,
+     0.6,
+     null,
+     null
+    ],
+    "clay": [
+     2,
+     8,
+     35,
+     55
+    ],
+    "sand": [
+     0,
+     0,
+     80,
+     92
+    ],
+    "cec": [
+     2,
+     5,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2.5,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     20,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.8,
+    "5": 0.45,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "beans",
+    "black-eyed pea",
+    "wake",
+    "ewa",
+    "southern pea"
+   ]
+  },
+  "millet": {
+   "label": "Pearl millet",
+   "cycle_days": 90,
+   "factors": {
+    "tmean": [
+     14,
+     22,
+     33,
+     40
+    ],
+    "rain": [
+     200,
+     350,
+     600,
+     900
+    ],
+    "establish": [
+     10,
+     25,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     8.0,
+     8.5
+    ],
+    "organic_carbon": [
+     0.3,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     85,
+     95
+    ],
+    "cec": [
+     2,
+     4,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "pearl millet",
+    "gero",
+    "maiwa",
+    "bulrush millet"
+   ]
+  },
+  "finger_millet": {
+   "label": "Finger millet",
+   "cycle_days": 110,
+   "factors": {
+    "tmean": [
+     12,
+     18,
+     27,
+     32
+    ],
+    "rain": [
+     400,
+     550,
+     1000,
+     1500
+    ],
+    "establish": [
+     20,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.0,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "finger millet",
+    "tamba",
+    "koda"
+   ]
+  },
+  "sesame": {
+   "label": "Sesame",
+   "cycle_days": 100,
+   "factors": {
+    "tmean": [
+     18,
+     25,
+     33,
+     38
+    ],
+    "rain": [
+     300,
+     450,
+     800,
+     1200
+    ],
+    "establish": [
+     15,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     5.0,
+     5.5,
+     7.5,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "benniseed",
+    "ridi",
+    "yanwa"
+   ]
+  },
+  "sweet_potato": {
+   "label": "Sweet potato",
+   "cycle_days": 120,
+   "factors": {
+    "tmean": [
+     15,
+     22,
+     29,
+     35
+    ],
+    "rain": [
+     500,
+     700,
+     1200,
+     2000
+    ],
+    "establish": [
+     20,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     75,
+     90
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "sweet potatoes",
+    "dankali mai zaki",
+    "ankara"
+   ]
+  },
+  "plantain": {
+   "label": "Plantain",
+   "cycle_days": 300,
+   "factors": {
+    "tmean": [
+     18,
+     24,
+     30,
+     35
+    ],
+    "rain": [
+     1000,
+     1400,
+     2200,
+     3000
+    ],
+    "establish": [
+     60,
+     120,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     45,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     60,
+     80
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.4,
+    "2": 0.7,
+    "3": 0.9,
+    "4": 1.0,
+    "5": 0.9,
+    "6": 0.5,
+    "7": 0.25
+   },
+   "aliases": [
+    "plantain banana",
+    "ogede",
+    "ogogoro"
+   ]
+  },
+  "banana": {
+   "label": "Banana",
+   "cycle_days": 330,
+   "factors": {
+    "tmean": [
+     16,
+     24,
+     30,
+     35
+    ],
+    "rain": [
+     900,
+     1200,
+     2000,
+     2800
+    ],
+    "establish": [
+     60,
+     120,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     45,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     60,
+     80
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.4,
+    "2": 0.7,
+    "3": 0.9,
+    "4": 1.0,
+    "5": 0.9,
+    "6": 0.5,
+    "7": 0.25
+   },
+   "aliases": [
+    "banana",
+    "dessert banana"
+   ]
+  },
+  "cocoyam": {
+   "label": "Cocoyam",
+   "cycle_days": 270,
+   "factors": {
+    "tmean": [
+     16,
+     22,
+     30,
+     34
+    ],
+    "rain": [
+     1200,
+     1600,
+     2500,
+     3500
+    ],
+    "establish": [
+     60,
+     100,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.4,
+    "2": 0.7,
+    "3": 0.9,
+    "4": 1.0,
+    "5": 0.9,
+    "6": 0.5,
+    "7": 0.25
+   },
+   "aliases": [
+    "taro",
+    "ede",
+    "magogoro"
+   ]
+  },
+  "okra": {
+   "label": "Okra",
+   "cycle_days": 90,
+   "factors": {
+    "tmean": [
+     16,
+     24,
+     32,
+     38
+    ],
+    "rain": [
+     400,
+     600,
+     1000,
+     1500
+    ],
+    "establish": [
+     25,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     5.0,
+     6.0,
+     7.5,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "okro",
+    "lady finger",
+    "kubewa",
+    "ila"
+   ]
+  },
+  "tomato": {
+   "label": "Tomato",
+   "cycle_days": 120,
+   "factors": {
+    "tmean": [
+     12,
+     20,
+     28,
+     35
+    ],
+    "rain": [
+     400,
+     600,
+     900,
+     1300
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     5.0,
+     6.0,
+     7.0,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     70,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "tomatoes",
+    "tumatir"
+   ]
+  },
+  "pepper": {
+   "label": "Pepper (chilli)",
+   "cycle_days": 120,
+   "factors": {
+    "tmean": [
+     14,
+     22,
+     30,
+     35
+    ],
+    "rain": [
+     400,
+     600,
+     1000,
+     1400
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     5.0,
+     6.0,
+     7.5,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "chilli",
+    "chili",
+    "pepper",
+    "tatashe",
+    "rodo"
+   ]
+  },
+  "onion": {
+   "label": "Onion",
+   "cycle_days": 130,
+   "factors": {
+    "tmean": [
+     10,
+     18,
+     25,
+     30
+    ],
+    "rain": [
+     300,
+     400,
+     700,
+     1000
+    ],
+    "establish": [
+     15,
+     30,
+     null,
+     null
+    ],
+    "ph": [
+     5.5,
+     6.0,
+     7.5,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     35,
+     55
+    ],
+    "sand": [
+     0,
+     0,
+     70,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "onions",
+    "albasa"
+   ]
+  },
+  "cabbage": {
+   "label": "Cabbage",
+   "cycle_days": 110,
+   "factors": {
+    "tmean": [
+     8,
+     15,
+     24,
+     30
+    ],
+    "rain": [
+     350,
+     500,
+     800,
+     1000
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     5.5,
+     6.5,
+     7.5,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "cabbages"
+   ]
+  },
+  "irish_potato": {
+   "label": "Irish potato",
+   "cycle_days": 110,
+   "factors": {
+    "tmean": [
+     7,
+     15,
+     22,
+     28
+    ],
+    "rain": [
+     400,
+     500,
+     800,
+     1000
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     5.0,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     70,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "irish potato",
+    "potato",
+    "dankali"
+   ]
+  },
+  "cotton": {
+   "label": "Cotton",
+   "cycle_days": 170,
+   "factors": {
+    "tmean": [
+     16,
+     24,
+     32,
+     38
+    ],
+    "rain": [
+     500,
+     700,
+     1000,
+     1500
+    ],
+    "establish": [
+     25,
+     50,
+     null,
+     null
+    ],
+    "ph": [
+     5.0,
+     6.0,
+     8.0,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     10,
+     20,
+     50,
+     70
+    ],
+    "sand": [
+     0,
+     0,
+     50,
+     75
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "cotton",
+    "auduga"
+   ]
+  },
+  "bambara_groundnut": {
+   "label": "Bambara groundnut",
+   "cycle_days": 120,
+   "factors": {
+    "tmean": [
+     18,
+     25,
+     32,
+     38
+    ],
+    "rain": [
+     350,
+     450,
+     700,
+     1000
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     80,
+     90
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "bambara",
+    "bambara nut",
+    "okpa"
+   ]
+  },
+  "pigeonpea": {
+   "label": "Pigeonpea",
+   "cycle_days": 180,
+   "factors": {
+    "tmean": [
+     16,
+     22,
+     32,
+     38
+    ],
+    "rain": [
+     600,
+     800,
+     1500,
+     2500
+    ],
+    "establish": [
+     30,
+     60,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "pigeon pea",
+    "ture"
+   ]
+  },
+  "watermelon": {
+   "label": "Watermelon",
+   "cycle_days": 100,
+   "factors": {
+    "tmean": [
+     18,
+     25,
+     33,
+     38
+    ],
+    "rain": [
+     300,
+     400,
+     700,
+     1000
+    ],
+    "establish": [
+     15,
+     35,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     80,
+     90
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "water melon",
+    "kankana"
+   ]
+  },
+  "egusi_melon": {
+   "label": "Egusi melon",
+   "cycle_days": 100,
+   "factors": {
+    "tmean": [
+     18,
+     25,
+     33,
+     38
+    ],
+    "rain": [
+     350,
+     500,
+     800,
+     1200
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     75,
+     90
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "egusi",
+    "melon",
+    "agushi"
+   ]
+  },
+  "ginger": {
+   "label": "Ginger",
+   "cycle_days": 240,
+   "factors": {
+    "tmean": [
+     18,
+     23,
+     30,
+     35
+    ],
+    "rain": [
+     1200,
+     1500,
+     2500,
+     3000
+    ],
+    "establish": [
+     60,
+     100,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "ginger",
+    "atale"
+   ]
+  },
+  "sugarcane": {
+   "label": "Sugarcane",
+   "cycle_days": 365,
+   "factors": {
+    "tmean": [
+     18,
+     24,
+     32,
+     38
+    ],
+    "rain": [
+     900,
+     1200,
+     2000,
+     2500
+    ],
+    "establish": [
+     60,
+     120,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     50,
+     70
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "sugar cane",
+    "rake"
+   ]
+  },
+  "cocoa": {
+   "label": "Cocoa",
+   "cycle_days": 365,
+   "factors": {
+    "tmean": [
+     18,
+     23,
+     30,
+     33
+    ],
+    "rain": [
+     1200,
+     1500,
+     2500,
+     3500
+    ],
+    "establish": [
+     80,
+     150,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     7.0,
+     7.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     50,
+     70
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "cacao",
+    "koko"
+   ]
+  },
+  "oil_palm": {
+   "label": "Oil palm",
+   "cycle_days": 365,
+   "factors": {
+    "tmean": [
+     18,
+     25,
+     30,
+     35
+    ],
+    "rain": [
+     1200,
+     1800,
+     2500,
+     3500
+    ],
+    "establish": [
+     80,
+     150,
+     null,
+     null
+    ],
+    "ph": [
+     4.0,
+     5.0,
+     6.5,
+     7.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     15,
+     50,
+     70
+    ],
+    "sand": [
+     0,
+     0,
+     60,
+     80
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "oil palm",
+    "palm",
+    "ope"
+   ]
+  },
+  "cashew": {
+   "label": "Cashew",
+   "cycle_days": 365,
+   "factors": {
+    "tmean": [
+     18,
+     24,
+     32,
+     38
+    ],
+    "rain": [
+     600,
+     900,
+     1800,
+     3000
+    ],
+    "establish": [
+     40,
+     80,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.0,
+     7.5,
+     8.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     85,
+     95
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "cashew nut",
+    "kaju"
+   ]
+  },
+  "coffee_robusta": {
+   "label": "Robusta coffee",
+   "cycle_days": 365,
+   "factors": {
+    "tmean": [
+     15,
+     22,
+     28,
+     32
+    ],
+    "rain": [
+     1000,
+     1400,
+     2200,
+     3000
+    ],
+    "establish": [
+     60,
+     120,
+     null,
+     null
+    ],
+    "ph": [
+     4.5,
+     5.5,
+     6.5,
+     7.5
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.7,
+    "2": 0.9,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.5,
+    "6": 0.2,
+    "7": 0.05
+   },
+   "aliases": [
+    "coffee",
+    "robusta",
+    "coffee robusta"
+   ]
+  },
+  "wheat": {
+   "label": "Wheat (highland)",
+   "cycle_days": 120,
+   "factors": {
+    "tmean": [
+     5,
+     13,
+     22,
+     28
+    ],
+    "rain": [
+     300,
+     450,
+     700,
+     1000
+    ],
+    "establish": [
+     20,
+     40,
+     null,
+     null
+    ],
+    "ph": [
+     5.5,
+     6.0,
+     7.5,
+     8.0
+    ],
+    "organic_carbon": [
+     0.5,
+     1.0,
+     null,
+     null
+    ],
+    "clay": [
+     5,
+     12,
+     40,
+     60
+    ],
+    "sand": [
+     0,
+     0,
+     65,
+     85
+    ],
+    "cec": [
+     3,
+     8,
+     null,
+     null
+    ],
+    "ec": [
+     0,
+     0,
+     2,
+     8
+    ],
+    "coarse": [
+     0,
+     0,
+     15,
+     60
+    ]
+   },
+   "drainage": {
+    "1": 0.5,
+    "2": 0.8,
+    "3": 1.0,
+    "4": 0.9,
+    "5": 0.55,
+    "6": 0.25,
+    "7": 0.1
+   },
+   "aliases": [
+    "wheat",
+    "alkama"
+   ]
   }
+ }
 }

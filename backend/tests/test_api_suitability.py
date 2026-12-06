@@ -12,6 +12,7 @@ from test_suitability import build_hwsd_db, make_series, unit   # noqa: E402
 
 import main  # noqa: E402
 import soil  # noqa: E402
+import suitability  # noqa: E402
 import weather  # noqa: E402
 
 client = TestClient(main.app)
@@ -74,7 +75,7 @@ def test_analyze_ranks_crops_and_returns_windows(bid, stubbed):
     r = client.post("/api/suitability/analyze", data={"boundary_id": bid})
     assert r.status_code == 200
     body = r.json()
-    assert len(body["ranking"]) == 8
+    assert len(body["ranking"]) == len(suitability.load_crops())
     top = body["ranking"][0]
     assert top["planting"]["alternatives"] and top["factors"]
     assert body["soil"]["interpretation"] and body["caveats"]
