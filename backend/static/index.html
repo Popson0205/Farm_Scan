@@ -8,17 +8,18 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
 <style>
   :root {
-    --green-900: #14361f;
-    --green-700: #1f5c33;
-    --green-600: #2c7a45;
-    --green-400: #6fbf8b;
-    --green-100: #eaf6ee;
-    --earth-100: #f7f4ee;
-    --ink: #1a1f1c;
-    --muted: #5c6b62;
-    --card-bg: #ffffff;
-    --border: #dde5df;
-    --danger: #b3462c;
+    --green-900: #0b1220;
+    --green-700: #14515a;
+    --green-600: #14b8a6;
+    --green-400: #2dd4bf;
+    --green-100: #173047;
+    --earth-100: #0b1220;
+    --ink: #e6edf7;
+    --muted: #94a3b8;
+    --card-bg: #0f1a2e;
+    --border: #22324f;
+    --danger: #f87171;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -228,6 +229,36 @@
     .tabs { position: sticky; top: 0; z-index: 500; }
     .tab-pane { overflow: visible; }
   }
+
+  /* ---- Navy and teal (shared GeoEstate look) ---- */
+  #topbar { background: var(--card-bg); border-bottom: 1px solid var(--border); }
+  #signin { background: radial-gradient(900px 500px at 20% -10%, rgba(45,212,191,.16), transparent 60%), #0b1220; }
+  #signin .card, #about-modal .card, #apps-menu { background: #121f36; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  #signin h2, #about-modal h2 { color: var(--ink); }
+  #about-modal { background: rgba(5,10,20,.7); }
+  #licence-banner { background: rgba(251,191,36,.14); color: #fbbf24; border-color: rgba(251,191,36,.3); }
+  #licence-banner.bad { background: rgba(248,113,113,.14); color: #f87171; border-color: rgba(248,113,113,.3); }
+  .plan-note { background: rgba(251,191,36,.14); color: #fbbf24; }
+  .sample-note { background: rgba(248,113,113,.14); color: #f87171; }
+  .pf-row, input[type="text"], input[type="date"], input[type="number"], select, .index-btn, .tabs { background: #0e182b; color: var(--ink); }
+  input[type="text"], input[type="date"], input[type="number"], select { border-color: #2c4166; }
+  .task-row.found { border-color: rgba(45,212,191,.5); background: rgba(45,212,191,.08); }
+  .task-row.unreachable { border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.07); }
+  .sidebar-title { color: #5eead4; }
+  .btn-primary { background: #2dd4bf; color: #04201c; }
+  .btn-primary:hover { background: #5eead4; }
+  .btn-secondary { color: #5eead4; border-color: #2dd4bf; }
+  .btn-secondary:hover { background: #1d3d56; }
+  .index-btn.active { background: #2dd4bf; color: #04201c; border-color: #2dd4bf; }
+  .tabs button:hover { background: #14233b; color: #5eead4; }
+  .status-msg.info { background: rgba(96,165,250,.14); color: #93c5fd; }
+  .status-msg.error { background: rgba(248,113,113,.14); }
+  table.data-table thead th, table.data-table th { background: #14515a; }
+  table.data-table tbody tr:nth-child(even) { background: rgba(255,255,255,.03); }
+  .leaflet-container { background: #0b1220; }
+  .map-legend { background: rgba(15,26,46,.92); color: #cbd5e1; }
+  .map-legend .ml-title { color: #5eead4; } .map-legend .ml-labels { color: #94a3b8; }
+  label span[style*="5c6b62"] { color: var(--muted) !important; }
 </style>
 </head>
 <body>
